@@ -1,6 +1,29 @@
 import { escapeHtml, recordRecentTool, setPageMeta, triggerBlobDownload } from './api.js'
 import { ICONS } from './icons.js'
 
+function splitFilename(filename) {
+  const safeName = String(filename || 'document.pdf')
+  const dotIdx = safeName.lastIndexOf('.')
+  if (dotIdx <= 0) {
+    return { stem: safeName, ext: '' }
+  }
+  return {
+    stem: safeName.slice(0, dotIdx),
+    ext: safeName.slice(dotIdx),
+  }
+}
+
+function buildDownloadFilename(rawStem, defaultStem, ext) {
+  let cleaned = String(rawStem || '')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/^\.+|\.+$/g, '')
+  if (ext && cleaned.toLowerCase().endsWith(ext.toLowerCase())) {
+    cleaned = cleaned.slice(0, -ext.length).trim()
+  }
+  return `${cleaned || defaultStem}${ext}`
+}
+
 /**
  * Reusable shell for every tool page providing consistent upload, validation,
  * progress, error, success, and download UX.
@@ -119,13 +142,30 @@ export function createToolWorkspace(container, tool) {
         successEl.innerHTML = ''
         return
       }
+      const { stem: defaultStem, ext } = splitFilename(resultObj.filename)
       successEl.classList.remove('hidden')
       successEl.innerHTML = `
-        <div style="display:flex;align-items:flex-start;gap:0.75rem;">
-          <span style="color:var(--emerald);display:inline-flex;margin-top:2px;">${ICONS.check}</span>
-          <div>
-            <div style="font-weight:600;">${escapeHtml(message)}</div>
-            <div style="font-size:0.75rem;margin-top:2px;">Ready to download: <strong>${escapeHtml(resultObj.filename)}</strong></div>
+        <div class="success-main">
+          <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+            <span style="color:var(--emerald);display:inline-flex;margin-top:2px;">${ICONS.check}</span>
+            <div>
+              <div style="font-weight:600;">${escapeHtml(message)}</div>
+              <div style="font-size:0.75rem;margin-top:2px;">You can rename your file before downloading:</div>
+            </div>
+          </div>
+          <div class="filename-editor-row">
+            <label for="tool-filename-input" class="filename-editor-label">File name</label>
+            <div class="filename-input-group">
+              <input
+                type="text"
+                id="tool-filename-input"
+                class="filename-input"
+                value="${escapeHtml(defaultStem)}"
+                placeholder="${escapeHtml(defaultStem)}"
+                aria-label="Output file name"
+              />
+              ${ext ? `<span class="filename-ext-badge">${escapeHtml(ext)}</span>` : ''}
+            </div>
           </div>
         </div>
         <button type="button" id="tool-download-btn" class="btn btn-success">
@@ -133,8 +173,19 @@ export function createToolWorkspace(container, tool) {
           <span>Download File</span>
         </button>
       `
-      successEl.querySelector('#tool-download-btn').addEventListener('click', () => {
-        if (lastResult) triggerBlobDownload(lastResult.blob, lastResult.filename)
+      const filenameInput = successEl.querySelector('#tool-filename-input')
+      const downloadBtn = successEl.querySelector('#tool-download-btn')
+      const triggerDownload = () => {
+        if (!lastResult) return
+        const chosenName = buildDownloadFilename(filenameInput?.value, defaultStem, ext)
+        triggerBlobDownload(lastResult.blob, chosenName)
+      }
+      downloadBtn.addEventListener('click', triggerDownload)
+      filenameInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          triggerDownload()
+        }
       })
     },
   }

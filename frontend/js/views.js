@@ -21,53 +21,37 @@ function renderToolCard(tool) {
   `
 }
 
-function renderHeroIllustration() {
+const SHOWCASE_HIGHLIGHTS = {
+  merge: ['Multiple PDFs', 'Drag & Drop Order', 'Uniform Page Size'],
+  split: ['Live Page Count', 'Custom Ranges', 'Single PDF or ZIP'],
+  compress: ['Low / Medium / High', 'Honest Byte Stats', 'Keeps Text Crisp'],
+  'pdf-to-jpg': ['Page Previews', '100–200 DPI', 'JPG or ZIP Export'],
+  'jpg-to-pdf': ['JPG & PNG Support', 'Reorder Pages', 'Clean Multi-Page PDF'],
+  rotate: ['Live Rotation Preview', '90° / 180° / 270°', 'Selected or All Pages'],
+  organize: ['Page Thumbnails', 'Drag-and-Drop Sort', 'Delete Pages'],
+  protect: ['AES-256 Encryption', 'Strength Meter', 'Zero Password Logs'],
+}
+
+function renderHeroShowcaseShell() {
   return `
-    <div class="hero-illustration-wrap" aria-hidden="true">
-      <div class="hero-illustration-glow"></div>
-      <div class="hero-illustration-card">
-        <div class="illus-topbar">
-          <div class="illus-dots"><span></span><span></span><span></span></div>
-          <span class="illus-pill">PDFHub Workspace</span>
+    <div class="hero-showcase-wrap">
+      <div class="hero-showcase-glow" aria-hidden="true"></div>
+      <div class="hero-showcase-card" id="hero-showcase-card">
+        <div class="showcase-topbar">
+          <div class="showcase-dots-mac" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="showcase-counter-pill" id="showcase-counter">1 / ${PDF_TOOLS.length} • Tool Preview</span>
         </div>
-        <div class="illus-body">
-          <div>
-            <div class="illus-doc">
-              <div class="illus-doc-head">
-                <div style="display:flex;align-items:center;gap:0.5rem;">
-                  <span class="illus-doc-badge">PDF</span>
-                  <div>
-                    <div style="width:82px;height:10px;border-radius:4px;background:#1e293b;"></div>
-                    <div style="width:48px;height:7px;border-radius:4px;background:#cbd5e1;margin-top:5px;"></div>
-                  </div>
-                </div>
-                <span class="illus-ready">Ready</span>
-              </div>
-              <div class="illus-lines">
-                <div class="illus-line" style="width:100%;"></div>
-                <div class="illus-line" style="width:85%;"></div>
-                <div class="illus-line" style="width:65%;"></div>
-              </div>
-            </div>
-            <div class="illus-aes">
-              <span class="illus-aes-tag">AES</span>
-              <div>
-                <div style="font-size:0.75rem;font-weight:600;color:#1e293b;">Protected &amp; Verified</div>
-                <div style="font-size:0.6875rem;color:#64748b;">Auto-cleaned temporary storage</div>
-              </div>
-            </div>
+        <div id="showcase-slide-host"></div>
+        <div class="showcase-footer">
+          <div class="showcase-indicators" id="showcase-indicators">
+            ${PDF_TOOLS.map(
+              (t, idx) =>
+                `<button type="button" class="showcase-dot ${idx === 0 ? 'active' : ''}" data-slide="${idx}" aria-label="Show ${escapeHtml(t.name)}"></button>`,
+            ).join('')}
           </div>
-          <div class="illus-mini-stack">
-            <div class="illus-mini-card blue">
-              <div style="color:#2563eb;display:flex;justify-content:center;margin-bottom:0.35rem;">${ICONS.merge}</div>
-              <div style="font-size:0.75rem;font-weight:600;color:#1e293b;">Merge &amp; Split</div>
-              <div style="font-size:0.65rem;color:#64748b;">Instant page control</div>
-            </div>
-            <div class="illus-mini-card">
-              <div style="color:#7c3aed;display:flex;justify-content:center;margin-bottom:0.35rem;">${ICONS['pdf-to-jpg']}</div>
-              <div style="font-size:0.75rem;font-weight:600;color:#1e293b;">PDF &harr; JPG</div>
-              <div style="font-size:0.65rem;color:#64748b;">Crisp 150+ DPI</div>
-            </div>
+          <div class="showcase-nav-btns">
+            <button type="button" class="icon-btn" id="showcase-prev" aria-label="Previous tool">${ICONS.arrowLeft}</button>
+            <button type="button" class="icon-btn" id="showcase-next" aria-label="Next tool">${ICONS.arrowRight}</button>
           </div>
         </div>
       </div>
@@ -75,11 +59,113 @@ function renderHeroIllustration() {
   `
 }
 
+function mountHeroShowcase(container) {
+  const cardEl = container.querySelector('#hero-showcase-card')
+  const slideHost = container.querySelector('#showcase-slide-host')
+  const counterEl = container.querySelector('#showcase-counter')
+  const indicatorsEl = container.querySelector('#showcase-indicators')
+  const prevBtn = container.querySelector('#showcase-prev')
+  const nextBtn = container.querySelector('#showcase-next')
+
+  if (!cardEl || !slideHost) return () => {}
+
+  let activeIdx = 0
+  let paused = false
+
+  const renderSlide = (idx) => {
+    activeIdx = (idx + PDF_TOOLS.length) % PDF_TOOLS.length
+    const tool = PDF_TOOLS[activeIdx]
+    const tags = SHOWCASE_HIGHLIGHTS[tool.id] || []
+
+    counterEl.textContent = `${activeIdx + 1} / ${PDF_TOOLS.length} • ${tool.category}`
+    slideHost.innerHTML = `
+      <div class="showcase-slide">
+        <div class="showcase-slide-head">
+          <span class="tool-icon-box ${tool.accent}">${ICONS[tool.id]}</span>
+          <span class="tool-category">${escapeHtml(tool.category)}</span>
+        </div>
+        <h3 class="showcase-title">${escapeHtml(tool.name)}</h3>
+        <p class="showcase-desc">${escapeHtml(tool.shortDesc)}</p>
+        <div class="showcase-highlights">
+          ${tags
+            .map(
+              (tag) =>
+                `<span class="showcase-chip"><span class="showcase-chip-dot" style="background:${
+                  tool.accent === 'purple' ? 'var(--purple)' : 'var(--blue)'
+                };"></span>${escapeHtml(tag)}</span>`,
+            )
+            .join('')}
+        </div>
+        <div class="showcase-action-row">
+          <a href="${tool.slug}" class="btn btn-gradient btn-sm" data-link>
+            <span>Try ${escapeHtml(tool.name)}</span>
+            ${ICONS.arrowRight}
+          </a>
+          <span style="font-size:0.72rem;color:var(--text-subtle);font-weight:500;">
+            ${paused ? 'Paused' : 'Auto-rotating • 2s'}
+          </span>
+        </div>
+      </div>
+    `
+
+    indicatorsEl.querySelectorAll('.showcase-dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i === activeIdx)
+    })
+  }
+
+  indicatorsEl.addEventListener('click', (e) => {
+    const dot = e.target.closest('[data-slide]')
+    if (!dot) return
+    renderSlide(Number(dot.dataset.slide))
+  })
+
+  prevBtn.addEventListener('click', () => renderSlide(activeIdx - 1))
+  nextBtn.addEventListener('click', () => renderSlide(activeIdx + 1))
+
+  cardEl.addEventListener('mouseenter', () => {
+    paused = true
+    cardEl.classList.add('paused')
+    const statusText = slideHost.querySelector('.showcase-action-row span:last-child')
+    if (statusText) statusText.textContent = 'Paused'
+  })
+
+  cardEl.addEventListener('mouseleave', () => {
+    paused = false
+    cardEl.classList.remove('paused')
+    const statusText = slideHost.querySelector('.showcase-action-row span:last-child')
+    if (statusText) statusText.textContent = 'Auto-rotating • 2s'
+  })
+
+  renderSlide(0)
+
+  let timerId = null
+  const startTimer = () => {
+    if (timerId !== null) window.clearInterval(timerId)
+    timerId = window.setInterval(() => {
+      if (!paused) {
+        renderSlide(activeIdx + 1)
+      }
+    }, 2000)
+  }
+
+  indicatorsEl.addEventListener('click', () => startTimer())
+  prevBtn.addEventListener('click', () => startTimer())
+  nextBtn.addEventListener('click', () => startTimer())
+
+  startTimer()
+
+  return () => {
+    if (timerId !== null) window.clearInterval(timerId)
+  }
+}
+
 export function renderHomePage(container, navigate) {
   setPageMeta(
     'PDFHub — Everything You Need to Work with PDFs',
     'Free, simple and powerful PDF tools. Convert, compress, merge, split, rotate, organize and protect your documents in seconds.',
   )
+
+  let activeHomeCategory = 'All'
 
   const recentTools = getRecentToolIds()
     .map((id) => PDF_TOOLS.find((t) => t.id === id))
@@ -90,7 +176,7 @@ export function renderHomePage(container, navigate) {
       <div class="container hero-grid">
         <div>
           <span class="hero-badge">
-            ${ICONS.shield}
+            <span class="hero-badge-dot" aria-hidden="true"></span>
             <span>All-in-One Online PDF Toolkit</span>
           </span>
           <h1 class="hero-title">
@@ -118,9 +204,15 @@ export function renderHomePage(container, navigate) {
               .map((t) => `<a href="${t.slug}" class="shortcut-pill" data-link>${escapeHtml(t.name)}</a>`)
               .join('')}
           </div>
+
+          <div class="hero-trust-strip">
+            <span class="hero-trust-item"><span class="hero-trust-dot"></span>No Sign-Up Needed</span>
+            <span class="hero-trust-item"><span class="hero-trust-dot" style="background:var(--purple);"></span>Zero Watermarks</span>
+            <span class="hero-trust-item"><span class="hero-trust-dot" style="background:var(--emerald);"></span>Auto-Deleted Files</span>
+          </div>
         </div>
 
-        <div>${renderHeroIllustration()}</div>
+        <div>${renderHeroShowcaseShell()}</div>
       </div>
     </section>
 
@@ -156,6 +248,13 @@ export function renderHomePage(container, navigate) {
             ${ICONS.arrowRight}
           </a>
         </div>
+
+        <div class="category-pills" id="home-categories" style="margin-top:1.5rem;">
+          ${TOOL_CATEGORIES.map(
+            (c) => `<button type="button" class="category-pill ${c === activeHomeCategory ? 'active' : ''}" data-cat="${c}">${c}</button>`,
+          ).join('')}
+        </div>
+
         <div id="home-tools-grid" class="tools-grid">
           ${PDF_TOOLS.map(renderToolCard).join('')}
         </div>
@@ -235,37 +334,68 @@ export function renderHomePage(container, navigate) {
         </div>
       </div>
     </section>
+
+    <section class="section section-soft" style="padding:3.5rem 0;">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2>Ready to simplify your PDF workflow?</h2>
+            <p>Merge, split, compress, convert, and encrypt documents in seconds — right in your browser.</p>
+          </div>
+          <div class="cta-actions">
+            <a href="/tools/merge-pdf" class="btn btn-gradient" data-link>Merge PDFs Now</a>
+            <a href="/tools" class="btn btn-outline" data-link>Explore All Tools</a>
+          </div>
+        </div>
+      </div>
+    </section>
   `
 
   const searchInput = container.querySelector('#hero-search-input')
   const searchForm = container.querySelector('#hero-search-form')
   const toolsGrid = container.querySelector('#home-tools-grid')
+  const homeCats = container.querySelector('#home-categories')
 
   const filterHome = () => {
     const q = searchInput.value.trim().toLowerCase()
-    const matches = !q
-      ? PDF_TOOLS
-      : PDF_TOOLS.filter(
-          (t) =>
-            t.name.toLowerCase().includes(q) ||
-            t.shortDesc.toLowerCase().includes(q) ||
-            t.category.toLowerCase().includes(q),
-        )
+    const matches = PDF_TOOLS.filter((t) => {
+      const catOk = activeHomeCategory === 'All' || t.category === activeHomeCategory
+      const qOk =
+        !q ||
+        t.name.toLowerCase().includes(q) ||
+        t.shortDesc.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q)
+      return catOk && qOk
+    })
     if (!matches.length) {
       toolsGrid.innerHTML = `
         <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:1rem;padding:2.5rem;text-align:center;">
-          <p style="margin:0;font-weight:600;">No tools matched &ldquo;${escapeHtml(searchInput.value)}&rdquo;.</p>
-          <button type="button" id="reset-home-search" class="btn btn-outline btn-sm" style="margin-top:0.85rem;">Reset search</button>
+          <p style="margin:0;font-weight:600;">No tools matched your filter.</p>
+          <button type="button" id="reset-home-search" class="btn btn-outline btn-sm" style="margin-top:0.85rem;">Reset filters</button>
         </div>
       `
       toolsGrid.querySelector('#reset-home-search')?.addEventListener('click', () => {
         searchInput.value = ''
+        activeHomeCategory = 'All'
+        homeCats?.querySelectorAll('.category-pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cat === 'All')
+        })
         filterHome()
       })
     } else {
       toolsGrid.innerHTML = matches.map(renderToolCard).join('')
     }
   }
+
+  homeCats?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.category-pill')
+    if (!btn) return
+    activeHomeCategory = btn.dataset.cat
+    homeCats.querySelectorAll('.category-pill').forEach((b) => {
+      b.classList.toggle('active', b === btn)
+    })
+    filterHome()
+  })
 
   searchInput.addEventListener('input', filterHome)
   searchForm.addEventListener('submit', (e) => {
@@ -301,6 +431,8 @@ export function renderHomePage(container, navigate) {
       trigger.setAttribute('aria-expanded', 'true')
     }
   })
+
+  return mountHeroShowcase(container)
 }
 
 export function renderDirectoryPage(container, queryParam = '') {

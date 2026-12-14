@@ -83,7 +83,7 @@ function renderRoute() {
 
   switch (path) {
     case '/':
-      renderHomePage(mainEl, navigate)
+      currentCleanup = renderHomePage(mainEl, navigate)
       break
     case '/tools':
       renderDirectoryPage(mainEl, url.searchParams.get('q') || '')
@@ -101,7 +101,7 @@ function renderRoute() {
       renderTermsPage(mainEl)
       break
     default:
-      renderHomePage(mainEl, navigate)
+      currentCleanup = renderHomePage(mainEl, navigate)
       break
   }
 
