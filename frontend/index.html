@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/assets/pdfhub-logo.svg" />
+    <title>PDFHub — Everything You Need to Work with PDFs</title>
+    <meta
+      name="description"
+      content="Free, simple and powerful online PDF tools. Convert, compress, merge, split, rotate, organize and protect your documents in seconds."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="navbar">
+        <div class="container navbar-inner">
+          <a href="/" class="brand" data-link>
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </span>
+            <span class="brand-text">PDF<span class="brand-accent">Hub</span></span>
+          </a>
+
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/" class="nav-link" data-link>Home</a>
+            <a href="/tools" class="nav-link" data-link>All Tools</a>
+            <a href="/about" class="nav-link" data-link>About</a>
+            <a href="/contact" class="nav-link" data-link>Contact</a>
+          </nav>
+
+          <div class="nav-actions">
+            <a href="/tools" class="btn btn-primary btn-sm" data-link>Get Started</a>
+          </div>
+
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <svg id="mobile-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <svg id="mobile-icon-close" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div id="mobile-drawer" class="mobile-drawer hidden">
+          <nav class="container mobile-drawer-nav" aria-label="Mobile navigation">
+            <a href="/" class="nav-link" data-link>Home</a>
+            <a href="/tools" class="nav-link" data-link>All Tools</a>
+            <a href="/about" class="nav-link" data-link>About</a>
+            <a href="/contact" class="nav-link" data-link>Contact</a>
+            <a href="/tools" class="btn btn-primary btn-block" data-link>Get Started</a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="app-main" class="app-main"></main>
+
+      <footer class="footer">
+        <div class="container footer-inner">
+          <div class="footer-grid">
+            <div class="footer-brand">
+              <a href="/" class="brand" data-link>
+                <span class="brand-icon brand-icon-sm" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                </span>
+                <span class="brand-text">PDF<span class="brand-accent">Hub</span></span>
+              </a>
+              <p class="footer-desc">
+                Fast, reliable, and privacy-focused online PDF utilities. No registration or software installation required.
+              </p>
+              <div class="footer-trust-pill">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+                <span>Temporary files auto-deleted</span>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="footer-heading">Organize &amp; Edit</h3>
+              <ul class="footer-list">
+                <li><a href="/tools/merge-pdf" data-link>Merge PDF</a></li>
+                <li><a href="/tools/split-pdf" data-link>Split PDF</a></li>
+                <li><a href="/tools/compress-pdf" data-link>Compress PDF</a></li>
+                <li><a href="/tools/pdf-to-jpg" data-link>PDF to JPG</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="footer-heading">Convert &amp; Secure</h3>
+              <ul class="footer-list">
+                <li><a href="/tools/jpg-to-pdf" data-link>JPG to PDF</a></li>
+                <li><a href="/tools/rotate-pdf" data-link>Rotate PDF</a></li>
+                <li><a href="/tools/organize-pdf" data-link>Organize PDF</a></li>
+                <li><a href="/tools/protect-pdf" data-link>Protect PDF</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="footer-heading">Company &amp; Legal</h3>
+              <ul class="footer-list">
+                <li><a href="/about" data-link>About</a></li>
+                <li><a href="/contact" data-link>Contact</a></li>
+                <li><a href="/privacy" data-link>Privacy Policy</a></li>
+                <li><a href="/terms" data-link>Terms of Service</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <p>&copy; <span id="footer-year"></span> PDFHub. Built for fast, secure document workflows.</p>
+            <p>Files are processed in isolated temporary directories and deleted automatically.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
