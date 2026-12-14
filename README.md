@@ -16,7 +16,6 @@ PDFHub is a modern, privacy-focused online PDF toolkit built with **pure HTML, C
 ## Project Structure
 
 ```text
-api/index.py
 backend/
   app/
     main.py
@@ -28,6 +27,7 @@ backend/
   requirements.txt
 frontend/
   index.html
+  vercel.json
   css/styles.css
   js/
     api.js
@@ -39,17 +39,18 @@ frontend/
     app.js
   assets/pdfhub-logo.svg
 vercel.json
-requirements.txt
 .gitignore
 README.md
 ```
 
-## Deploying to Vercel
+## Deploying to Vercel (Services Mode)
 
 1. Push this project folder to GitHub/GitLab/Bitbucket.
 2. In the Vercel dashboard, click **Add New... → Project** and import your repository.
-3. Leave **Framework Preset** as **Other** (and Root Directory as `./`), then click **Deploy**.
-   - `vercel.json` routes `/api/*` to the FastAPI serverless function (`api/index.py`) and serves `frontend/` statically.
+3. Keep Root Directory as `./` and click **Deploy**.
+   - `vercel.json` defines two services: `frontend` (`root: "frontend"`, `outputDirectory: "."`) and `backend` (`root: "backend"`, `framework: "fastapi"`, `entrypoint: "app.main:app"`).
+   - Top-level `rewrites` route `/api/(.*)` to `backend` and `/(.*)` to `frontend` (with `frontend/vercel.json` providing SPA fallback to `/index.html`).
+   - To test both services together locally with Vercel CLI, run `vercel dev` from the repository root.
    - Note: Vercel Serverless Functions enforce a **4.5 MB** request/response payload limit; for larger PDFs (up to 50 MB), run locally or deploy on a container/VM host.
 
 ## Installation & Running Locally
